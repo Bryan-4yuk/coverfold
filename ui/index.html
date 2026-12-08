@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverfold</title>
+<style>
+:root{
+  --ink:#120f0d; --ink-2:#1b1714; --bone:#ede9e2; --muted:#a39a90; --faint:#6f665d;
+  --red:#e0352b; --red-hi:#f2493e;
+  --glass:rgba(32,27,23,.55); --glass-hi:rgba(48,41,35,.62); --edge:rgba(237,233,226,.09); --edge-hi:rgba(237,233,226,.18);
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(237,233,226,.12);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(237,233,226,.22)}
+html,body{height:100%;background:var(--ink);color:var(--bone);font:14px/1.45 var(--font);overflow:hidden;
+  -webkit-font-smoothing:antialiased;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;color:inherit}
+::selection{background:var(--red);color:#fff}
+
+/* ---------- backdrop: the chosen poster, blurred, behind frosted glass ---------- */
+#backdrop{position:fixed;inset:-80px;background-size:cover;background-position:center;
+  filter:blur(70px) saturate(1.25) brightness(.42);opacity:0;transition:opacity .9s var(--ease),background-image .9s;z-index:0}
+#backdrop.on{opacity:1}
+#glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(1100px 600px at 85% -10%,rgba(224,53,43,.16),transparent 60%),
+             radial-gradient(900px 700px at -10% 110%,rgba(237,233,226,.06),transparent 60%)}
+#grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:46px 1fr}
+.glass{background:var(--glass);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);
+  border:1px solid var(--edge);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 50px -20px rgba(0,0,0,.6)}
+
+/* ---------- title bar ---------- */
+.titlebar{display:flex;align-items:center;gap:10px;padding:0 6px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;font:600 14px var(--display);letter-spacing:.01em}
+.brand img{width:20px;height:20px;image-rendering:pixelated}
+.brand small{font:400 12px var(--font);color:var(--faint)}
+.titlebar .drag{flex:1;align-self:stretch}
+.winbtn{width:46px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s}
+.winbtn:hover{background:rgba(237,233,226,.08);color:var(--bone)}
+.winbtn.close:hover{background:var(--red);color:#fff}
+.winbtn svg{width:12px;height:12px}
+
+/* ---------- layout ---------- */
+.main{display:grid;grid-template-columns:minmax(280px,320px) minmax(0,1fr);gap:18px;padding:6px 18px 18px;min-height:0}
+.content,.searchbar,.field{min-width:0}
+@media (max-width:980px){ .seg button{padding:0 10px} .searchbar .btn.primary{padding:0 16px} }
+.side{border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+.steps{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;margin:-4px -8px 0 -4px;padding:4px 8px 4px 4px}
+.foot{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--edge)}
+.content{display:grid;grid-template-rows:auto 1fr;gap:14px;min-height:0}
+
+.step{border-radius:var(--r-md);background:rgba(18,15,13,.35);border:1px solid var(--edge);padding:14px}
+.step h3{display:flex;align-items:center;gap:9px;font:600 11px var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.step h3 i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--font);
+  background:rgba(237,233,226,.08);color:var(--bone)}
+.step.done h3 i{background:var(--red);color:#fff}
+.fname{font:600 17px/1.25 var(--display);word-break:break-word}
+.fpath{font-size:12px;color:var(--faint);margin-top:4px;overflow-wrap:anywhere;user-select:text}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);background:rgba(237,233,226,.06);
+  border:1px solid var(--edge);padding:3px 9px;border-radius:99px;margin-top:8px}
+.chip b{width:6px;height:6px;border-radius:50%;background:var(--red)}
+
+.btn{height:36px;padding:0 16px;border-radius:var(--r-sm);background:rgba(237,233,226,.08);border:1px solid var(--edge);
+  font-weight:600;font-size:13px;transition:background .18s,border-color .18s,transform .18s var(--ease)}
+.btn:hover{background:rgba(237,233,226,.14);border-color:var(--edge-hi)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--red);border-color:transparent;color:#fff;box-shadow:0 8px 24px -10px rgba(224,53,43,.8)}
+.btn.primary:hover{background:var(--red-hi)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--bone);background:rgba(237,233,226,.06)}
+.btn[disabled]{opacity:.35;pointer-events:none;box-shadow:none}
+.btn.big{height:48px;width:100%;font-size:14.5px;border-radius:12px}
+
+/* chosen cover preview */
+.pick{display:flex;gap:14px;align-items:center}
+.pick .ico{width:86px;height:86px;flex:none;display:grid;place-items:center}
+.pick .ico img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:4px 6px 14px rgba(0,0,0,.5)}
+.pick .ico.empty{border:1.5px dashed var(--edge-hi);border-radius:12px;color:var(--faint);font-size:11px;text-align:center;padding:8px}
+.pick .t{font:600 15px/1.3 var(--display)}
+.pick .m{font-size:12px;color:var(--muted);margin-top:3px}
+.spacer{flex:1}
+.status{font-size:12.5px;color:var(--muted);min-height:18px}
+.status.err{color:var(--red-hi)}
+
+/* ---------- search ---------- */
+.searchbar{border-radius:var(--r-lg);padding:10px;display:flex;gap:10px;align-items:center}
+.field{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:14px;background:rgba(18,15,13,.45);
+  border:1px solid var(--edge);transition:border-color .2s,box-shadow .2s}
+.field:focus-within{border-color:rgba(224,53,43,.7);box-shadow:0 0 0 4px rgba(224,53,43,.15)}
+.field svg{width:18px;height:18px;color:var(--muted);flex:none}
+.field input{flex:1;background:none;border:0;outline:0;font-size:16px;user-select:text}
+.field input::placeholder{color:var(--faint)}
+.field .yr{font-size:12px;color:var(--muted);background:rgba(237,233,226,.07);padding:2px 8px;border-radius:99px}
+.seg{display:flex;padding:4px;border-radius:13px;background:rgba(18,15,13,.45);border:1px solid var(--edge);position:relative}
+.seg button{position:relative;z-index:1;height:38px;padding:0 14px;border-radius:9px;color:var(--muted);font-weight:600;font-size:13px;transition:color .2s}
+.seg button.on{color:var(--ink)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;border-radius:9px;background:var(--bone);transition:left .3s var(--ease),width .3s var(--ease)}
+.searchbar .btn.primary{height:48px;padding:0 22px;border-radius:14px;font-size:14px}
+
+/* ---------- results ---------- */
+.results{border-radius:var(--r-lg);padding:18px;overflow:auto;min-height:0;position:relative}
+.results::-webkit-scrollbar{width:10px}
+.results::-webkit-scrollbar-thumb{background:rgba(237,233,226,.12);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+.rhead{display:flex;align-items:baseline;gap:10px;margin:2px 4px 14px}
+.rhead h2{font:600 18px var(--display)}
+.rhead span{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
+.card{border-radius:16px;padding:8px 8px 12px;cursor:pointer;border:1px solid transparent;
+  transition:transform .25s var(--ease),background .2s,border-color .2s;animation:rise .45s var(--ease) both}
+.card:hover{transform:translateY(-4px);background:rgba(237,233,226,.05);border-color:var(--edge)}
+.card.sel{background:rgba(224,53,43,.10);border-color:rgba(224,53,43,.75);box-shadow:0 0 0 3px rgba(224,53,43,.18)}
+.poster{position:relative;aspect-ratio:2/3;border-radius:11px;overflow:hidden;background:rgba(237,233,226,.05)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}
+.poster img.ok{opacity:1}
+.badge{position:absolute;top:8px;left:8px;font:600 10.5px var(--font);letter-spacing:.04em;padding:3px 8px;border-radius:99px;
+  background:rgba(18,15,13,.7);backdrop-filter:blur(8px);border:1px solid var(--edge)}
+.best{position:absolute;top:8px;right:8px;font:700 10px var(--font);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--red);color:#fff}
+.tick{position:absolute;inset:auto 8px 8px auto;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;
+  transform:scale(0);transition:transform .25s var(--ease)}
+.card.sel .tick{transform:scale(1)}
+.tick svg{width:14px;height:14px;color:#fff}
+.card .t{font:600 13.5px/1.3 var(--display);margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .m{font-size:12px;color:var(--muted);margin-top:3px}
+.card .src{font-size:11.5px;color:var(--red-hi);margin-top:5px;display:inline-block}
+.card .src:hover{text-decoration:underline}
+.skel .poster{background:linear-gradient(100deg,rgba(237,233,226,.04) 30%,rgba(237,233,226,.09) 50%,rgba(237,233,226,.04) 70%);background-size:300% 100%;animation:shine 1.4s linear infinite}
+.skel .t,.skel .m{height:12px;border-radius:6px;background:rgba(237,233,226,.06);margin-top:12px}
+.skel .m{width:60%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:40px}
+.empty .art{width:120px;height:120px;margin:0 auto 18px;image-rendering:pixelated;opacity:.9}
+.empty h2{font:600 22px var(--display);color:var(--bone);margin-bottom:6px}
+.empty p{max-width:420px;margin:0 auto}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9;
+  display:flex;align-items:center;gap:14px;padding:12px 12px 12px 16px;border-radius:16px;transition:all .4s var(--ease);max-width:640px}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast .dot{width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
+.toast .dot svg{width:14px;height:14px;color:#fff}
+.toast.err .dot{background:#5a1f1a}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:-150% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="backdrop"></div><div id="glow"></div><div id="grain"></div>
+
+<div class="app">
+  <header class="titlebar">
+    <div class="brand pywebview-drag-region"><img src="logo.png" alt=""> Coverfold <small id="ver"></small></div>
+    <div class="drag pywebview-drag-region"></div>
+    <button class="winbtn" onclick="pywebview.api.minimize()" title="Minimise"><svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.3"/></svg></button>
+    <button class="winbtn" onclick="pywebview.api.toggle_max()" title="Maximise"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+    <button class="winbtn close" onclick="pywebview.api.close()" title="Close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.3"/></svg></button>
+  </header>
+
+  <div class="main">
+    <aside class="side glass">
+     <div class="steps">
+      <section class="step" id="s1">
+        <h3><i>1</i> Folder</h3>
+        <div id="folderBox">
+          <div class="fname" style="color:var(--muted)">No folder chosen</div>
+          <div class="fpath">Choose the anime, series or film folder that should get a cover.</div>
+        </div>
+        <div class="row"><button class="btn" onclick="chooseFolder()">Choose folder…</button>
+          <button class="btn ghost" id="openFolder" onclick="reveal(state.folder&&state.folder.path)" hidden>Open</button></div>
+      </section>
+
+      <section class="step" id="s2">
+        <h3><i>2</i> Keep master copies in</h3>
+        <div class="fname" id="libName" style="font-size:14.5px">Not set (optional)</div>
+        <div class="fpath" id="libPath">Posters, icons and a log of where each cover came from.</div>
+        <div id="libSuggest"></div>
+        <div class="row"><button class="btn" onclick="chooseLibrary()">Choose…</button>
+          <button class="btn ghost" id="libClear" onclick="setLibrary('')" hidden>Don’t keep copies</button></div>
+      </section>
+
+      <section class="step" id="s3">
+        <h3><i>3</i> Cover</h3>
+        <div class="pick">
+          <div class="ico empty" id="pickIco">Pick a cover on the right</div>
+          <div><div class="t" id="pickT">—</div><div class="m" id="pickM"></div></div>
+        </div>
+      </section>
+
+     </div>
+     <div class="foot">
+      <div class="status" id="status"></div>
+      <button class="btn primary big" id="applyBtn" onclick="apply()" disabled>Apply cover to folder</button>
+      <button class="btn ghost" id="removeBtn" onclick="removeCover()" hidden>Remove this folder’s cover</button>
+     </div>
+    </aside>
+
+    <section class="content">
+      <div class="searchbar glass">
+        <label class="field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" placeholder="Search a title — anime, series or film" autocomplete="off" spellcheck="false">
+          <span class="yr" id="yr" hidden></span>
+        </label>
+        <div class="seg" id="seg"><span class="thumb"></span>
+          <button data-m="all" class="on">All</button><button data-m="anime">Anime</button><button data-m="film">Film & TV</button></div>
+        <button class="btn primary" onclick="search()">Search</button>
+      </div>
+
+      <div class="results glass" id="results">
+        <div class="empty" id="empty">
+          <div><img class="art" src="logo.png" alt="">
+            <h2>Give your folders their real covers</h2>
+            <p>Choose a folder and Coverfold searches AniList for anime and IMDb for films and series, then turns the cover you pick into a folder icon that works on any PC.</p></div>
+        </div>
+        <div id="rwrap" hidden>
+          <div class="rhead"><h2 id="rtitle"></h2><span id="rsub"></span></div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast glass" id="toast"><span class="dot"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>
+  <div id="toastText"></div><button class="btn" id="toastBtn" hidden>Open folder</button></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const state = {folder:null, library:'', mode:'all', results:[], sel:null, year:null, busy:false};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function setStatus(t, err){ const s=$('#status'); s.textContent=t||''; s.className='status'+(err?' err':''); }
+function toast(t, ok=true, folder){
+  const el=$('#toast'); $('#toastText').textContent=t; el.className='toast glass on'+(ok?'':' err');
+  const b=$('#toastBtn'); b.hidden=!folder; b.onclick=()=>reveal(folder);
+  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'), 5200);
+}
+function reveal(p){ if(p) pywebview.api.reveal(p); }
+
+/* segmented control */
+function moveThumb(){ const on=$('#seg button.on'), th=$('#seg .thumb'); th.style.left=on.offsetLeft+'px'; th.style.width=on.offsetWidth+'px'; }
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b)); state.mode=b.dataset.m; moveThumb();
+  if($('#q').value.trim()) search();
+});
+$('#q').addEventListener('keydown', e=>{ if(e.key==='Enter') search(); });
+$('#q').addEventListener('input', ()=>{ state.year=null; $('#yr').hidden=true; });
+
+/* folder + library */
+function showFolder(f){
+  state.folder=f;
+  $('#folderBox').innerHTML=`<div class="fname">${esc(f.name)}</div><div class="fpath">${esc(f.path)}</div>`+
+    (f.has_cover?`<span class="chip"><b></b>Has a cover already — applying replaces it (old one is backed up)</span>`:'');
+  $('#openFolder').hidden=false; $('#removeBtn').hidden=!f.has_cover;
+  $('#s1').classList.add('done');
+  $('#q').value=f.query; state.year=f.year; $('#yr').hidden=!f.year; $('#yr').textContent=f.year||'';
+  renderLibrary();
+  updateApply();
+  if(f.query) search();
+}
+async function chooseFolder(){ const f=await pywebview.api.pick_folder(); if(f) showFolder(f); }
+async function chooseLibrary(){
+  const p=await pywebview.api.pick_library(state.library || (state.folder&&state.folder.suggested) || ''); if(p) setLibrary(p);
+}
+async function setLibrary(p){ state.library=p; await pywebview.api.set_library(p); renderLibrary(); }
+function renderLibrary(){
+  const lib=state.library, f=state.folder;
+  $('#libName').textContent = lib ? lib.split('\\').filter(Boolean).pop() : 'Not set (optional)';
+  $('#libPath').textContent = lib || 'Posters, icons and a log of where each cover came from.';
+  $('#libClear').hidden=!lib; $('#s2').classList.toggle('done',!!lib);
+  const sug=$('#libSuggest');
+  if(f && f.suggested && f.suggested!==lib){
+    sug.innerHTML=`<span class="chip" style="cursor:pointer" title="${esc(f.suggested)}"><b></b>Suggested: ${esc(f.suggested)} — use it</span>`
+      +`<div class="fpath" style="margin-top:6px">${esc(f.why)}</div>`;
+    sug.firstChild.onclick=()=>setLibrary(f.suggested);
+  } else sug.innerHTML='';
+}
+
+/* search */
+async function search(){
+  const q=$('#q').value.trim(); if(!q) return;
+  const token=(search.n=(search.n||0)+1);
+  $('#empty').hidden=true; $('#rwrap').hidden=false;
+  $('#rtitle').textContent=q; $('#rsub').textContent='Searching AniList and IMDb…'; $('#results').scrollTop=0;
+  $('#grid').innerHTML=Array.from({length:8},()=>`<div class="card skel"><div class="poster"></div><div class="t"></div><div class="m"></div></div>`).join('');
+  state.sel=null; updateApply(); setPick(null);
+  const season = state.folder && q===state.folder.query ? state.folder.season : null;
+  const r=await pywebview.api.search(q, state.year, state.mode, season);
+  if(token!==search.n) return;
+  state.results=r.results;
+  if(!r.results.length){
+    $('#grid').innerHTML=''; $('#rsub').textContent='';
+    $('#empty').hidden=false; $('#rwrap').hidden=true;
+    $('#empty').innerHTML=`<div><h2>No covers found</h2><p>Try the English title, fewer words, or switch between Anime and Film & TV.${r.errors.length?'<br><br>Connection: '+esc(r.errors.join('; ')):''}</p></div>`;
+    return;
+  }
+  $('#rsub').textContent=`${r.results.length} matches · best guess first${r.errors.length?' · '+r.errors.join('; '):''}`;
+  $('#grid').innerHTML=r.results.map((x,i)=>`
+    <div class="card" data-i="${i}" style="animation-delay:${i*35}ms">
+      <div class="poster"><img src="${esc(x.thumb)}" onload="this.classList.add('ok')" referrerpolicy="no-referrer" alt="">
+        <span class="badge">${esc(x.source)}</span>${i===0?'<span class="best">Best match</span>':''}
+        <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span></div>
+      <div class="t">${esc(x.title)}</div>
+      <div class="m">${esc([x.year,x.type].filter(Boolean).join(' · '))}</div>
+      <a class="src" data-u="${esc(x.page)}">View on ${esc(x.source)} ↗</a>
+    </div>`).join('');
+  document.querySelectorAll('.card').forEach(c=>{
+    c.onclick=e=>{ if(e.target.classList.contains('src')){ pywebview.api.open_url(e.target.dataset.u); return; } select(+c.dataset.i); };
+    c.ondblclick=()=>{ select(+c.dataset.i); apply(); };
+  });
+  select(0); $('#results').scrollTop=0;
+}
+function select(i){
+  state.sel=i; document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel', +c.dataset.i===i));
+  const x=state.results[i]; setPick(x);
+  $('#backdrop').style.backgroundImage=`url("${x.thumb}")`; $('#backdrop').classList.add('on');
+  updateApply();
+}
+function setPick(x){
+  const ico=$('#pickIco');
+  if(!x){ ico.className='ico empty'; ico.innerHTML='Pick a cover on the right'; $('#pickT').textContent='—'; $('#pickM').textContent=''; $('#s3').classList.remove('done'); return; }
+  ico.className='ico'; ico.innerHTML=`<img src="${esc(x.thumb)}" alt="">`;
+  $('#pickT').textContent=x.title; $('#pickM').textContent=[x.year,x.type,x.source].filter(Boolean).join(' · ');
+  $('#s3').classList.add('done');
+}
+function updateApply(){ $('#applyBtn').disabled = state.busy || !(state.folder && state.sel!==null); }
+
+/* apply / remove */
+async function apply(){
+  if(!(state.folder && state.sel!==null) || state.busy) return;
+  const x=state.results[state.sel]; state.busy=true; updateApply();
+  $('#applyBtn').textContent='Building icon…'; setStatus('Downloading the full-size cover…');
+  const r=await pywebview.api.apply(state.folder.path, x.source+'-'+x.id, state.library);
+  state.busy=false; $('#applyBtn').textContent='Apply cover to folder'; updateApply();
+  if(r.ok){
+    setStatus(`Done · ${r.px} cover`+(r.backups?' · previous icon backed up':'')+(state.library?' · copy kept in library':''));
+    state.folder.has_cover=true; $('#removeBtn').hidden=false;
+    toast(`“${state.folder.name}” now shows ${r.title}.`, true, state.folder.path);
+  } else { setStatus(r.error, true); toast('Could not apply: '+r.error, false); }
+}
+async function removeCover(){
+  if(!state.folder) return;
+  const r=await pywebview.api.remove(state.folder.path);
+  if(r.ok){ state.folder.has_cover=false; $('#removeBtn').hidden=true; toast('Cover removed (backed up inside the folder).'); setStatus(''); }
+  else toast('Could not remove: '+r.error, false);
+}
+
+window.addEventListener('pywebviewready', async ()=>{
+  const s=await pywebview.api.init();
+  $('#ver').textContent='v'+s.version;
+  state.library=s.settings.library||''; renderLibrary(); moveThumb();
+  if(s.start) showFolder(s.start);
+});
+window.addEventListener('resize', moveThumb);
+</script>
+</body>
+</html>
