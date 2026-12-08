@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import webview  # noqa: E402
 import coverfold_core as core  # noqa: E402
 
-APP, VERSION = "Coverfold", "1.1.0"
+APP, VERSION = "Coverfold", "1.0.0"
 FROZEN = getattr(sys, "frozen", False)
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 

@@ -15,8 +15,8 @@ You download a new anime, series or film and move it to your drive. Coverfold tu
 into the title's official poster, so File Explorer looks like a streaming shelf. There's no account, no API key and
 nothing to install.
 
-**New in 1.1:** do a whole library in one go (seasons and OVAs included), more free sources, and 20 built-in nature
-covers for folders that aren't a show or film.
+**Two modes:** one folder at a time, or a whole library in one go (seasons and OVAs included). Folders that aren't a
+show or film get one of 20 built-in nature covers.
 
 ## Features
 
