@@ -10,7 +10,7 @@ How a folder gets its cover (same format as the E:\\BRYAN library):
   <folder>               read-only flag on (that is what tells Explorer to read desktop.ini)
 Videos are never opened, moved or changed.
 """
-import csv, ctypes, hashlib, io, json, os, re, shutil, time, urllib.parse, urllib.request
+import csv, ctypes, hashlib, io, json, os, re, shutil, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -71,6 +71,62 @@ def search_anilist(query, limit=8):
     return out
 
 
+_MEDIA = "id format episodes seasonYear countryOfOrigin title{english romaji} synonyms siteUrl coverImage{extraLarge large}"
+_SERIES_FORMATS = ("TV", "TV_SHORT", "ONA")
+
+
+def _anilist(query, variables):
+    body = json.dumps({"query": query, "variables": variables}).encode()
+    return json.loads(_get("https://graphql.anilist.co", body, {"Content-Type": "application/json", "Accept": "application/json"}))["data"]
+
+
+def _anilist_result(m):
+    img = m["coverImage"]["extraLarge"] or m["coverImage"]["large"]
+    fmt = (m["format"] or "").replace("_", " ").title().replace("Tv", "TV").replace("Ova", "OVA").replace("Ona", "ONA")
+    kind = {"CN": "Donghua", "KR": "Korean animation"}.get(m["countryOfOrigin"], "Anime")
+    return {"source": "AniList", "id": str(m["id"]),
+            "title": m["title"]["english"] or m["title"]["romaji"], "alt": m["title"]["romaji"],
+            "year": m["seasonYear"], "type": f"{kind} {fmt}".strip() + (f" · {m['episodes']} ep" if m["episodes"] else ""),
+            "page": m["siteUrl"], "thumb": img, "full": img}
+
+
+def anilist_season(query, n):
+    """Season n (>= 2) of a show, found the way a fan would: take the first season, then follow its
+    SEQUEL links (TV/ONA seasons count; a film in between is stepped over). Works when season 2 has its
+    own name, e.g. SNAFU -> 'SNAFU TOO!'. Returns a result marked seq=n, or None."""
+    qn = re.sub(r"[^a-z0-9]", "", query.lower())
+    d = _anilist("""query($s:String){ Page(perPage:6){ media(search:$s, type:ANIME, sort:SEARCH_MATCH,
+                 format_in:[TV,TV_SHORT,ONA]){ %s } } }""" % _MEDIA, {"s": query})
+    cands = d["Page"]["media"]
+    if not cands:
+        return None
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", (s or "").lower())
+    base = next((m for m in cands if qn in {norm(m["title"]["english"]), norm(m["title"]["romaji"])}
+                 | {norm(x) for x in m.get("synonyms") or []}), None)
+    if not base:
+        return None
+    cur, season, hops = base, 1, 0
+    while season < n and hops < 12:
+        hops += 1
+        rel = _anilist("""query($id:Int){ Media(id:$id){ relations{ edges{ relationType node{ %s } } } } }""" % _MEDIA,
+                       {"id": int(cur["id"])})["Media"]["relations"]["edges"]
+        seqs = [e["node"] for e in rel if e["relationType"] == "SEQUEL"]
+        if not seqs:
+            return None
+        tv = [s for s in seqs if s["format"] in _SERIES_FORMATS]
+        cur = tv[0] if tv else seqs[0]
+        if cur["format"] in _SERIES_FORMATS:
+            season += 1
+    if season != n or not (cur["coverImage"]["extraLarge"] or cur["coverImage"]["large"]):
+        return None
+    r = _anilist_result(cur)
+    named = {_season_of(r["title"]), _season_of(r.get("alt"))} - {1}
+    if named and n not in named:     # the chain went through split cours ('Part 2'): don't trust it
+        return None
+    r["seq"] = n
+    return r
+
+
 _IMDB_KINDS = {"movie": "Film", "tvMovie": "TV film", "tvSeries": "Series", "tvMiniSeries": "Mini-series",
                "video": "Video", "tvSpecial": "TV special", "short": "Short"}
 
@@ -100,6 +156,98 @@ def search_imdb(query, limit=8):
     return out
 
 
+# ---------------------------------------------------------------- free fallbacks (no keys, no sign-in)
+def search_tvmaze(query, limit=6):
+    """TVmaze: TV series posters. Open API, no key."""
+    d = json.loads(_get(f"https://api.tvmaze.com/search/shows?q={urllib.parse.quote(query)}"))
+    out = []
+    for it in d[:limit]:
+        s = it["show"]; img = (s.get("image") or {})
+        if not img.get("original"):
+            continue
+        out.append({"source": "TVmaze", "id": str(s["id"]), "title": s["name"], "alt": "",
+                    "year": int(s["premiered"][:4]) if s.get("premiered") else None,
+                    "type": "Series" + (f" · {s['type']}" if s.get("type") and s["type"] != "Scripted" else ""),
+                    "page": s["url"], "thumb": img.get("medium") or img["original"], "full": img["original"]})
+    return out
+
+
+def search_kitsu(query, limit=6):
+    """Kitsu: a second anime database. Open API, no key."""
+    d = json.loads(_get(f"https://kitsu.io/api/edge/anime?filter%5Btext%5D={urllib.parse.quote(query)}&page%5Blimit%5D={limit}",
+                        headers={"Accept": "application/vnd.api+json"}))
+    out = []
+    for it in d.get("data", []):
+        a = it["attributes"]; img = a.get("posterImage") or {}
+        if not img.get("original"):
+            continue
+        titles = a.get("titles") or {}
+        sub = {"TV": "TV", "movie": "Movie", "OVA": "OVA", "ONA": "ONA", "special": "Special"}.get(a.get("subtype"), a.get("subtype") or "")
+        out.append({"source": "Kitsu", "id": it["id"], "title": titles.get("en") or a["canonicalTitle"],
+                    "alt": titles.get("en_jp") or a["canonicalTitle"],
+                    "year": int(a["startDate"][:4]) if a.get("startDate") else None,
+                    "type": f"Anime {sub}".strip() + (f" · {a['episodeCount']} ep" if a.get("episodeCount") else ""),
+                    "page": f"https://kitsu.app/anime/{a['slug']}", "thumb": img.get("medium") or img["original"],
+                    "full": img.get("original")})
+    return out
+
+
+def search_wikipedia(query, limit=5):
+    """Wikipedia: the poster in the article's infobox. Open API, no key. Small images, so a last resort."""
+    d = json.loads(_get("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+        "action": "query", "format": "json", "generator": "search", "gsrsearch": query, "gsrlimit": limit,
+        "prop": "pageimages|description", "piprop": "original|thumbnail", "pithumbsize": 300, "pilicense": "any"})))
+    out = []
+    for pg in sorted(d.get("query", {}).get("pages", {}).values(), key=lambda x: x.get("index", 99)):
+        o = pg.get("original") or {}
+        if not o.get("source") or o.get("height", 0) < o.get("width", 1) * 1.2:   # posters only, not logos/maps
+            continue
+        desc = pg.get("description", "")
+        if not re.search(r"\b(film|movie|series|anime|season|miniseries|sitcom|show|television|documentary|OVA|cartoon|animated)\b", desc, re.I):
+            continue   # people, places, bands... are not covers
+        y = re.search(r"\b(19\d\d|20\d\d)\b", desc)
+        out.append({"source": "Wikipedia", "id": str(pg["pageid"]), "title": re.sub(r"\s*\((?:\d{4} )?(?:film|TV series|miniseries|anime)\)$", "", pg["title"]),
+                    "alt": pg["title"], "year": int(y.group(1)) if y else None, "type": desc[:60] or "Poster",
+                    "page": "https://en.wikipedia.org/?curid=" + str(pg["pageid"]),
+                    "thumb": (pg.get("thumbnail") or o)["source"], "full": o["source"]})
+    return out
+
+
+# ---------------------------------------------------------------- built-in covers (shipped inside the app)
+COVERS_DIR = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "ui", "covers")
+_covers = None
+
+
+def builtin_covers():
+    global _covers
+    if _covers is None:
+        try:
+            _covers = json.load(open(os.path.join(COVERS_DIR, "covers.json"), encoding="utf-8"))
+        except Exception:
+            _covers = []
+    return _covers
+
+
+def builtin_match(name, everything=False):
+    """Our own nature covers for personal folders ('Grandma 70th Birthday Videos' -> Birthdays, Family, Videos).
+    Matching ones first; with everything=True the rest follow."""
+    words = set(re.findall(r"[a-z0-9]+", name.lower()))
+    joined = name.lower()
+    scored = []
+    for i, c in enumerate(builtin_covers()):
+        hits = sum(1 for k in c["keywords"] if (k in words) or ("-" in k and k.replace("-", " ") in joined)
+                   or (len(k) > 4 and k.endswith("s") and k[:-1] in words))
+        if hits or everything:
+            scored.append((-hits, i, c))
+    out = []
+    for neg, i, c in sorted(scored):
+        out.append({"source": "Coverfold", "id": c["id"], "title": c["label"], "alt": "", "year": None,
+                    "type": "Built-in cover · nature photo", "page": c["page"], "builtin": True, "hits": -neg,
+                    "thumb": f"covers/{c['id']}.jpg", "full": "builtin:" + c["id"],
+                    "credit": f"{c['photo']} by {c['author']} ({c['license']})"})
+    return out
+
+
 def detect_season(name):
     """'Frieren - Season 2 [1080p]' -> 2, 'Show S03' -> 3, 'Scandal S01-S07' -> None (a range)."""
     if re.search(r"\bS\d{1,2}\s*-\s*S?\d{1,2}\b", name, re.I):
@@ -109,13 +257,19 @@ def detect_season(name):
     return n if n and n > 1 else None
 
 
+_ROMAN = {"ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8}
+
+
 def _season_of(title):
     t = (title or "").lower()
+    rm = re.search(r"\b(ii|iii|iv|vi|vii|viii)\b(?=\s*(?:$|:|-))", t)
+    if rm:
+        return _ROMAN[rm.group(1)]
     m = re.search(r"season\s*(\d{1,2})|(\d{1,2})(?:st|nd|rd|th)\s+season|\bpart\s*(\d)\b|\b(?:s)(\d{1,2})\b", t)
     return next((int(g) for g in (m.groups() if m else ()) if g), 1)
 
 
-def rank(results, query, year=None, season=None):
+def rank(results, query, year=None, season=None, kind=None):
     """Best guess first: exact title, then season (from the folder name), then year match, then source order."""
     qn = re.sub(r"[^a-z0-9]", "", query.lower())
 
@@ -127,20 +281,58 @@ def rank(results, query, year=None, season=None):
                 s = max(s, 100)
             elif qn and (tn.startswith(qn) or qn in tn):
                 s = max(s, 40)
+        if season and r.get("seq") == season:   # found through the show's own sequel chain
+            s = max(s, 100) + 120
         if year and r.get("year") and str(r["year"]) == str(year):
             s += 60
         if season:
             seasons = {_season_of(r["title"]), _season_of(r.get("alt"))}
-            if season in seasons:
+            if season in seasons and r.get("seq") != season:
                 s += 120
             if (r.get("source") == "IMDb" and r.get("type") in ("Series", "Mini-series")):
                 s += 30   # the show's own poster is a fair fallback for any season
+        typ = (r.get("type") or "").lower()
+        if kind == "ova":   # a real OVA beats a special, which beats a web short (ONA)
+            s += 120 if "ova" in typ else 110 if "special" in typ else 70 if "ona" in typ else 0
+        if re.search(r"\b(cm|pv|trailer|teaser|commercial|recap|music video|picture drama)\b", (r["title"] or "").lower()):
+            s -= 200   # promos are never the cover you want
+        if kind == "movie" and any(k in typ for k in ("movie", "film")):
+            s += 120
+        if kind == "series":   # the folder has season sub-folders, so it is a show, not a film
+            if any(k in typ for k in ("tv", "series", "ona")):
+                s += 60
+            elif any(k in typ for k in ("movie", "film")):
+                s -= 60
         return -s
-    return sorted(results, key=score)
+    for r in results:
+        r["score"] = -score(r)
+    return sorted(results, key=lambda r: -r["score"])
 
 
-def search(query, year=None, mode="all", limit=6, season=None):
-    """mode: all | anime | film. Returns (results, errors)."""
+def confidence(results, year=None, season=None, kind=None):
+    """'sure' when the top result is an exact title match that also fits the year/season we know, else 'check'.
+    'suggest' when the best we have is one of our own built-in covers (never applied without the user)."""
+    if not results:
+        return "none"
+    if results[0].get("builtin"):
+        return "suggest"
+    s = results[0].get("score", 0)
+    need = (160 if season or kind in ('ova', 'movie') else 160 if kind == 'series' else 100) + (60 if year else 0)   # '<title> Season N' / '<title> OVA' is the right hit
+    if s < need:
+        return "check"
+    if not year and not kind:  # same exact title from different years (remakes, other films) -> let the user look
+        years = {r.get("year") for r in results if r.get("score", 0) >= need and r.get("year")}
+        if len(years) > 1 and not season:
+            return "check"
+    return "sure"
+
+
+def search(query, year=None, mode="all", limit=6, season=None, kind=None):
+    """mode: all | anime | film | ours. Returns (results, errors).
+    AniList + IMDb first; when neither has the exact title, free fallbacks (TVmaze, Kitsu, Wikipedia) are asked;
+    folders that sound personal (birthday, family, photos...) also get our built-in covers."""
+    if mode == "ours":
+        return builtin_match(query, everything=True), []
     results, errors = [], []
     jobs = []
     if mode in ("all", "anime"):
@@ -152,10 +344,47 @@ def search(query, year=None, mode="all", limit=6, season=None):
             results += fn(query, 8)
         except Exception as e:  # keep the other source working
             errors.append(f"{name}: {e}")
-    return rank(results, query, year, season)[: max(limit, 1) * (2 if mode == "all" else 1)], errors
+    if season and mode in ("all", "anime") and kind != "ova":
+        try:
+            hit = anilist_season(query, season)
+        except Exception:
+            hit = None
+        if hit:
+            results = [r for r in results if not (r["source"] == "AniList" and r["id"] == hit["id"])] + [hit]
+    ranked = rank(results, query, year, season, kind)
+    if not ranked or ranked[0]["score"] < 100:          # no exact title: ask the free fallbacks
+        extra = []
+        for name, fn, ok in (("TVmaze", search_tvmaze, mode in ("all", "film") and kind != "ova"),
+                             ("Kitsu", search_kitsu, mode in ("all", "anime")),
+                             ("Wikipedia", search_wikipedia, True)):
+            if ok:
+                try:
+                    extra += fn(query)
+                except Exception as e:
+                    errors.append(f"{name}: {e}")
+        stop = {"the", "and", "of", "a", "an", "in", "on", "to", "season", "part", "videos", "video", "photos", "movie", "film"}
+        qw = {w for w in re.findall(r"[a-z0-9]+", query.lower()) if len(w) > 2 and w not in stop}
+        extra = [r for r in extra if qw & set(re.findall(r"[a-z0-9]+", ((r["title"] or "") + " " + (r.get("alt") or "")).lower()))]
+        seen = {(r["title"] or "").lower() + str(r.get("year")) for r in results}
+        results += [r for r in extra if (r["title"] or "").lower() + str(r.get("year")) not in seen]
+        ranked = rank(results, query, year, season, kind)
+    ranked = ranked[: max(limit, 1) * (2 if mode == "all" else 1)]
+    ours = builtin_match(query)
+    weak = not ranked or ranked[0]["score"] < 100 or (year and str(ranked[0].get("year")) != str(year))
+    if ours and weak:
+        ranked = ours[:4] + ranked                       # sounds personal and no real title: our covers first
+    elif not ranked:
+        ranked = builtin_match(query, everything=True)[:8]
+    if ranked and all(r.get("builtin") for r in ranked):   # only our covers: show the whole set, best fits first
+        ranked = builtin_match(query, everything=True)
+    elif ours:
+        ranked = ranked + ours[:2]
+    return ranked, errors
 
 
 def fetch_image(url):
+    if url.startswith("builtin:"):
+        return Image.open(os.path.join(COVERS_DIR, url[8:] + ".jpg")).convert("RGB")
     return Image.open(io.BytesIO(_get(url, timeout=40))).convert("RGB")
 
 
@@ -228,6 +457,76 @@ def refresh_explorer(folder):
         sh.SHChangeNotify(0x08000000, 0x0000, None, None)                                       # ASSOCCHANGED
 
 
+SUBFOLDER_RX = re.compile(r"^(S\d{1,2}|Season\s*\d{1,2}|Saison\s*\d{1,2}|OVAs?|ONAs?|Specials?|Extras?|Movies?|Films?|"
+                          r"Movies? & Specials|S\d{1,2}\s+OVA)$", re.I)
+
+
+def has_cover(folder):
+    """True only when Explorer will really show a custom icon: desktop.ini names an icon file that exists.
+    A stray folder.ico without desktop.ini (or a broken ini) does not count."""
+    ini = os.path.join(folder, "desktop.ini")
+    if not os.path.isfile(ini):
+        return False
+    raw = open(ini, "rb").read()
+    for enc in ("utf-16", "utf-8-sig", "mbcs"):
+        try:
+            text = raw.decode(enc)
+            if "[" in text:
+                break
+        except Exception:
+            continue
+    else:
+        return False
+    m = re.search(r"^\s*(?:IconResource|IconFile)\s*=\s*([^,\r\n]+)", text, re.I | re.M)
+    if not m:
+        return False
+    icon = os.path.expandvars(m.group(1).strip().strip('"'))
+    return os.path.isfile(icon if os.path.isabs(icon) else os.path.join(folder, icon))
+
+
+def season_subfolders(folder):
+    try:
+        return [os.path.join(folder, d) for d in sorted(os.listdir(folder))
+                if os.path.isdir(os.path.join(folder, d)) and SUBFOLDER_RX.match(d.strip())]
+    except OSError:
+        return []
+
+
+def subfolder_role(name):
+    """How a sub-folder of a title should get its cover:
+    ('season', n) own search for season n (n >= 2) | ('ova', None) own search for the OVA/Special |
+    ('inherit', None) same cover as the title (S1, Movies, Extras...)"""
+    n = name.strip()
+    m = re.match(r"^(?:S|Season\s*|Saison\s*)(\d{1,2})$", n, re.I)
+    if m:
+        k = int(m.group(1))
+        return ("season", k) if k >= 2 else ("inherit", None)
+    if re.match(r"^(S\d{1,2}\s+)?(OVAs?|ONAs?|Specials?)$", n, re.I):
+        sm = re.match(r"^S(\d{1,2})", n, re.I)
+        return ("ova", int(sm.group(1)) if sm and int(sm.group(1)) >= 2 else None)
+    return ("inherit", None)
+
+
+def list_library(root):
+    """Title folders directly inside `root` (skips hidden, system and tool folders)."""
+    out = []
+    for d in sorted(os.listdir(root), key=str.lower):
+        p = os.path.join(root, d)
+        if not os.path.isdir(p) or d.startswith((".", "_", "$")) or d.lower() in ("system volume information", "recycler"):
+            continue
+        a = _attrs(p) or 0
+        if a & _HIDDEN:
+            continue
+        name, year = clean_name(d)
+        out.append({"path": p, "name": d, "query": name, "year": year, "season": detect_season(d),
+                    "has_cover": has_cover(p),
+                    "subs": [{"path": s, "name": os.path.basename(s), "role": subfolder_role(os.path.basename(s))[0],
+                              "season": subfolder_role(os.path.basename(s))[1],
+                              "has_cover": has_cover(s)}
+                             for s in season_subfolders(p)]})
+    return out
+
+
 def apply_cover(folder, result, poster, library=None):
     """Give `folder` the cover. `library` (optional) keeps master copies + a log. Returns a summary dict."""
     folder = os.path.abspath(folder)
@@ -260,9 +559,13 @@ def apply_cover(folder, result, poster, library=None):
 
     # 3. desktop.ini (UTF-16, relative path only)
     _unlock_file(ini)
+    if result.get("builtin"):
+        tip = f"{result['title']} - Coverfold built-in cover (photo: {result.get('credit', '')})"
+    else:
+        tip = f"{result['title']}{' (%s)' % result['year'] if result.get('year') else ''} - cover from {result['source']} via Coverfold"
     text = ("[.ShellClassInfo]\r\nIconResource=folder.ico,0\r\nIconFile=folder.ico\r\nIconIndex=0\r\n"
-            f"InfoTip={result['title']} ({result.get('year') or ''}) - cover from {result['source']} via Coverfold\r\n"
-            "[ViewState]\r\nMode=\r\nVid=\r\nFolderType=Videos\r\n")
+            f"InfoTip={tip}\r\n"
+            f"[ViewState]\r\nMode=\r\nVid=\r\nFolderType={'Generic' if result.get('builtin') else 'Videos'}\r\n")
     with open(ini, "w", encoding="utf-16") as f:
         f.write(text)
 

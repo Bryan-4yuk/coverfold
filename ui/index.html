@@ -153,6 +153,68 @@ input{font:inherit;color:inherit}
 .toast .dot svg{width:14px;height:14px;color:#fff}
 .toast.err .dot{background:#5a1f1a}
 
+
+/* ---------- mode switch (title bar) ---------- */
+.modes{display:flex;position:relative;padding:3px;border-radius:11px;background:rgba(18,15,13,.5);border:1px solid var(--edge);margin-left:18px}
+.modes button{position:relative;z-index:1;height:30px;padding:0 14px;border-radius:8px;color:var(--muted);font-weight:600;font-size:12.5px;transition:color .2s}
+.modes button.on{color:var(--ink)}
+.modes .thumb{position:absolute;top:3px;bottom:3px;border-radius:8px;background:var(--bone);transition:left .3s var(--ease),width .3s var(--ease)}
+
+/* ---------- toggles ---------- */
+.tog{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.tog input{display:none}
+.tog .sw{flex:none;width:36px;height:21px;border-radius:99px;background:rgba(237,233,226,.12);position:relative;transition:background .2s;margin-top:1px}
+.tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:var(--bone);transition:transform .25s var(--ease)}
+.tog input:checked + .sw{background:var(--red)}
+.tog input:checked + .sw::after{transform:translateX(15px)}
+.tog b{display:block;font-weight:600;font-size:13px}
+.tog small{display:block;color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:2px}
+
+/* ---------- bulk list ---------- */
+.prog{height:6px;border-radius:99px;background:rgba(237,233,226,.08);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red-hi));border-radius:99px;transition:width .35s var(--ease)}
+.bhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 4px 14px}
+.bhead h2{font:600 18px var(--display);margin-right:4px}
+.count{font-size:12px;color:var(--muted);background:rgba(237,233,226,.06);border:1px solid var(--edge);padding:3px 10px;border-radius:99px}
+.count b{color:var(--bone)}
+.filters{margin-left:auto;display:flex;gap:4px}
+.filters button{height:30px;padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);background:rgba(18,15,13,.4);border:1px solid var(--edge)}
+.filters button.on{background:var(--bone);color:var(--ink);border-color:transparent}
+.rows{display:flex;flex-direction:column;gap:6px}
+.brow{display:grid;grid-template-columns:26px 42px minmax(0,1fr) auto 118px;gap:14px;align-items:center;padding:7px 14px;border-radius:13px;
+  background:rgba(18,15,13,.32);border:1px solid var(--edge);transition:background .2s,border-color .2s;animation:rise .35s var(--ease) both}
+.brow:hover{background:rgba(237,233,226,.05)}
+.brow.child{margin-left:38px;grid-template-columns:26px 32px minmax(0,1fr) auto 118px;padding:5px 14px;background:rgba(18,15,13,.2)}
+.brow.slim{padding-top:4px;padding-bottom:4px}
+.brow.slim .bp{visibility:hidden;height:0}
+.brow.slim .bt{display:none}
+.brow.off{opacity:.55}
+.brow .ck{display:grid;place-items:center;cursor:pointer}
+.brow .ck input{appearance:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--edge-hi);display:grid;place-items:center;cursor:pointer;transition:all .15s}
+.brow .ck input:checked{background:var(--red);border-color:var(--red)}
+.brow .ck input:checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.bp{width:100%;aspect-ratio:2/3;border-radius:7px;overflow:hidden;background:rgba(237,233,226,.06);box-shadow:3px 4px 10px rgba(0,0,0,.35)}
+.bp img{width:100%;height:100%;object-fit:cover;display:block}
+.bp.wait{background:linear-gradient(100deg,rgba(237,233,226,.04) 30%,rgba(237,233,226,.1) 50%,rgba(237,233,226,.04) 70%);background-size:300% 100%;animation:shine 1.4s linear infinite}
+.bn{font:600 14px/1.3 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow.child .bn{font-size:13px}
+.bt{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt em{font-style:normal;color:var(--bone)}
+.alts{display:flex;gap:6px}
+.alts img{width:30px;height:45px;object-fit:cover;border-radius:5px;cursor:pointer;opacity:.6;border:1.5px solid transparent;transition:opacity .15s,transform .15s,border-color .15s}
+.alts img:hover{opacity:1;transform:translateY(-2px)}
+.alts img.on{opacity:1;border-color:var(--red)}
+.bs{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pill{font:600 11px var(--font);letter-spacing:.03em;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.sure{background:rgba(120,190,120,.16);color:#a9dca0}
+.pill.check{background:rgba(240,170,60,.16);color:#f2c27a}
+.pill.pick{background:rgba(237,233,226,.12);color:var(--bone)}
+.pill.ours{background:rgba(110,170,230,.16);color:#a9cdf2}
+.pill.done{background:var(--red);color:#fff}
+.pill.err{background:rgba(224,53,43,.18);color:var(--red-hi)}
+.pill.skip,.pill.wait,.pill.inh{background:rgba(237,233,226,.06);color:var(--muted)}
+.linkbtn{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--bone)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes shine{to{background-position:-150% 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
@@ -164,13 +226,14 @@ input{font:inherit;color:inherit}
 <div class="app">
   <header class="titlebar">
     <div class="brand pywebview-drag-region"><img src="logo.png" alt=""> Coverfold <small id="ver"></small></div>
+    <div class="modes" id="modes"><span class="thumb"></span><button data-v="single" class="on">One folder</button><button data-v="bulk">Whole library</button></div>
     <div class="drag pywebview-drag-region"></div>
     <button class="winbtn" onclick="pywebview.api.minimize()" title="Minimise"><svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.3"/></svg></button>
     <button class="winbtn" onclick="pywebview.api.toggle_max()" title="Maximise"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
     <button class="winbtn close" onclick="pywebview.api.close()" title="Close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.3"/></svg></button>
   </header>
 
-  <div class="main">
+  <div class="main" id="single">
     <aside class="side glass">
      <div class="steps">
       <section class="step" id="s1">
@@ -220,7 +283,7 @@ input{font:inherit;color:inherit}
           <span class="yr" id="yr" hidden></span>
         </label>
         <div class="seg" id="seg"><span class="thumb"></span>
-          <button data-m="all" class="on">All</button><button data-m="anime">Anime</button><button data-m="film">Film & TV</button></div>
+          <button data-m="all" class="on">All</button><button data-m="anime">Anime</button><button data-m="film">Film & TV</button><button data-m="ours" title="Our own nature covers, for folders that are not a show or film">Our covers</button></div>
         <button class="btn primary" onclick="search()">Search</button>
       </div>
 
@@ -237,6 +300,50 @@ input{font:inherit;color:inherit}
       </div>
     </section>
   </div>
+
+  <div class="main" id="bulk" hidden>
+    <aside class="side glass">
+     <div class="steps" id="bsteps">
+      <section class="step" id="b1">
+        <h3><i>1</i> Library folder</h3>
+        <div id="rootBox">
+          <div class="fname" style="color:var(--muted)">No library chosen</div>
+          <div class="fpath">Pick the folder that holds your titles, like <b>D:\Anime</b> or <b>E:\Movies</b>. Every folder inside it is one title.</div>
+        </div>
+        <div class="row"><button class="btn" onclick="chooseRoot()">Choose library folder…</button>
+          <button class="btn ghost" id="rootOpen" onclick="reveal(state.root&&state.root.path)" hidden>Open</button></div>
+      </section>
+      <section class="step" id="b3">
+        <h3><i>3</i> Options</h3>
+        <label class="tog"><input type="checkbox" id="optSkip" checked><span class="sw"></span>
+          <span><b>Skip folders that already have a cover</b><small>Only new folders get covers. Turn off to redo everything.</small></span></label>
+        <label class="tog"><input type="checkbox" id="optSubs" checked><span class="sw"></span>
+          <span><b>Season and OVA folders too</b><small>S2, Season 3, OVA and Specials get their own cover. S1, Movies and Extras get the title’s cover.</small></span></label>
+      </section>
+     </div>
+     <div class="foot">
+      <div class="prog" id="bProgWrap" hidden><i id="bProg"></i></div>
+      <div class="status" id="bStatus"></div>
+      <button class="btn primary big" id="bApply" onclick="bulkApply()" disabled>Apply covers</button>
+      <button class="btn ghost" id="bStop" onclick="state.stop=true" hidden>Stop</button>
+     </div>
+    </aside>
+
+    <section class="content" style="grid-template-rows:1fr">
+      <div class="results glass" id="bList">
+        <div class="empty" id="bEmpty">
+          <div><img class="art" src="logo.png" alt="">
+            <h2>Cover a whole library at once</h2>
+            <p>Choose the folder that holds your anime, series or films. Coverfold finds the best cover for every title, and for their season and OVA folders. You check the list, then apply them all with one click.</p></div>
+        </div>
+        <div id="bWrap" hidden>
+          <div class="bhead"><h2 id="bTitle"></h2><span class="count" id="cSure"></span><span class="count" id="cCheck"></span><span class="count" id="cSkip"></span><span class="count" id="cDone"></span>
+            <div class="filters" id="bFilter"><button data-f="all" class="on">All</button><button data-f="check">Needs a look</button><button data-f="sure">Sure</button></div></div>
+          <div class="rows" id="rows"></div>
+        </div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div class="toast glass" id="toast"><span class="dot"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>
@@ -244,7 +351,7 @@ input{font:inherit;color:inherit}
 
 <script>
 const $ = s => document.querySelector(s);
-const state = {folder:null, library:'', mode:'all', results:[], sel:null, year:null, busy:false};
+const state = {folder:null, library:'', mode:'all', results:[], sel:null, year:null, busy:false, view:'single', root:null, rows:[], stop:false, filter:'all'};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function setStatus(t, err){ const s=$('#status'); s.textContent=t||''; s.className='status'+(err?' err':''); }
@@ -260,7 +367,7 @@ function reveal(p){ if(p) pywebview.api.reveal(p); }
 function moveThumb(){ const on=$('#seg button.on'), th=$('#seg .thumb'); th.style.left=on.offsetLeft+'px'; th.style.width=on.offsetWidth+'px'; }
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b)); state.mode=b.dataset.m; moveThumb();
-  if($('#q').value.trim()) search();
+  if($('#q').value.trim() || state.mode==='ours') search();
 });
 $('#q').addEventListener('keydown', e=>{ if(e.key==='Enter') search(); });
 $('#q').addEventListener('input', ()=>{ state.year=null; $('#yr').hidden=true; });
@@ -283,12 +390,13 @@ async function chooseLibrary(){
 }
 async function setLibrary(p){ state.library=p; await pywebview.api.set_library(p); renderLibrary(); }
 /* library setting: '' = automatic (the suggested place), 'off' = no backups, a path = the user's own choice */
+function ctx(){ return state.view==='bulk' ? state.root : state.folder; }
 function effectiveLib(){
   if(state.library==='off') return '';
-  return state.library || (state.folder && state.folder.suggested) || '';
+  return state.library || (ctx() && ctx().suggested) || '';
 }
 function renderLibrary(){
-  const mode = state.library==='off' ? 'off' : state.library ? 'custom' : 'auto', f=state.folder, lib=effectiveLib();
+  const mode = state.library==='off' ? 'off' : state.library ? 'custom' : 'auto', f=ctx(), lib=effectiveLib();
   const why=$('#libWhy');
   if(mode==='off'){
     $('#libName').textContent='Off'; $('#libPath').textContent='No backup copies are kept. The folder still gets its icon.';
@@ -310,10 +418,10 @@ function renderLibrary(){
 
 /* search */
 async function search(){
-  const q=$('#q').value.trim(); if(!q) return;
+  const q=$('#q').value.trim(); if(!q && state.mode!=='ours') return;
   const token=(search.n=(search.n||0)+1);
   $('#empty').hidden=true; $('#rwrap').hidden=false;
-  $('#rtitle').textContent=q; $('#rsub').textContent='Searching AniList and IMDb…'; $('#results').scrollTop=0;
+  $('#rtitle').textContent=q || 'Our covers'; $('#rsub').textContent= state.mode==='ours' ? 'Our covers' : 'Searching AniList, IMDb and other free sources…'; $('#results').scrollTop=0;
   $('#grid').innerHTML=Array.from({length:8},()=>`<div class="card skel"><div class="poster"></div><div class="t"></div><div class="m"></div></div>`).join('');
   state.sel=null; updateApply(); setPick(null);
   const season = state.folder && q===state.folder.query ? state.folder.season : null;
@@ -326,15 +434,17 @@ async function search(){
     $('#empty').innerHTML=`<div><h2>No covers found</h2><p>Try the English title, fewer words, or switch between Anime and Film & TV.${r.errors.length?'<br><br>Connection: '+esc(r.errors.join('; ')):''}</p></div>`;
     return;
   }
-  $('#rsub').textContent=`${r.results.length} matches · best guess first${r.errors.length?' · '+r.errors.join('; '):''}`;
+  $('#rsub').textContent = state.mode==='ours' ? `${r.results.length} built-in nature covers · they come with the app, no internet needed` :
+    r.results[0].builtin ? `Not a show or film? Here are our own covers first · ${r.results.length} in all` :
+    `${r.results.length} matches · best guess first${r.errors.length?' · '+r.errors.join('; '):''}`;
   $('#grid').innerHTML=r.results.map((x,i)=>`
     <div class="card" data-i="${i}" style="animation-delay:${i*35}ms">
       <div class="poster"><img src="${esc(x.thumb)}" onload="this.classList.add('ok')" referrerpolicy="no-referrer" alt="">
-        <span class="badge">${esc(x.source)}</span>${i===0?'<span class="best">Best match</span>':''}
+        <span class="badge">${x.builtin?'Built-in':esc(x.source)}</span>${i===0&&!x.builtin&&state.mode!=='ours'?'<span class="best">Best match</span>':''}
         <span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span></div>
       <div class="t">${esc(x.title)}</div>
       <div class="m">${esc([x.year,x.type].filter(Boolean).join(' · '))}</div>
-      <a class="src" data-u="${esc(x.page)}">View on ${esc(x.source)} ↗</a>
+      <a class="src" data-u="${esc(x.page)}" ${x.builtin?`title="${esc(x.credit)}"`:''}>${x.builtin?'Photo credit ↗':'View on '+esc(x.source)+' ↗'}</a>
     </div>`).join('');
   document.querySelectorAll('.card').forEach(c=>{
     c.onclick=e=>{ if(e.target.classList.contains('src')){ pywebview.api.open_url(e.target.dataset.u); return; } select(+c.dataset.i); };
@@ -352,7 +462,7 @@ function setPick(x){
   const ico=$('#pickIco');
   if(!x){ ico.className='ico blank'; ico.innerHTML='Pick a cover on the right'; $('#pickT').textContent='—'; $('#pickM').textContent=''; $('#s3').classList.remove('done'); return; }
   ico.className='ico'; ico.innerHTML=`<img src="${esc(x.thumb)}" alt="">`;
-  $('#pickT').textContent=x.title; $('#pickM').textContent=[x.year,x.type,x.source].filter(Boolean).join(' · ');
+  $('#pickT').textContent=x.title; $('#pickM').textContent= x.builtin ? 'Built-in nature cover · comes with Coverfold' : [x.year,x.type,x.source].filter(Boolean).join(' · ');
   $('#s3').classList.add('done');
 }
 function updateApply(){ $('#applyBtn').disabled = state.busy || !(state.folder && state.sel!==null); }
@@ -370,6 +480,7 @@ async function apply(){
       +(r.backups?' · previous icon kept':''));
     state.folder.has_cover=true; $('#removeBtn').hidden=false;
     toast(`“${state.folder.name}” now shows ${r.title}.`, true, state.folder.path, lib);
+    const br=state.rows.find(z=>z.path===state.folder.path); if(br){ br.status='done'; br.checked=false; renderRows(); }
   } else { setStatus(r.error, true); toast('Could not apply: '+r.error, false); }
 }
 async function removeCover(){
@@ -382,10 +493,196 @@ async function removeCover(){
 window.addEventListener('pywebviewready', async ()=>{
   const s=await pywebview.api.init();
   $('#ver').textContent='v'+s.version;
-  state.library=s.settings.library||''; renderLibrary(); moveThumb();
+  state.library=s.settings.library||''; renderLibrary(); moveThumb(); moveModeThumb();
   if(s.start) showFolder(s.start);
+  else if(s.root){ window.__dump=s.dump; setView('bulk'); loadRoot(await pywebview.api.scan_root(s.root)); }
 });
-window.addEventListener('resize', moveThumb);
+window.addEventListener('resize', ()=>{ moveThumb(); moveModeThumb(); });
+
+/* ================================================================== views */
+function moveModeThumb(){ const on=$('#modes button.on'), th=$('#modes .thumb'); th.style.left=on.offsetLeft+'px'; th.style.width=on.offsetWidth+'px'; }
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function setView(v){
+  state.view=v;
+  document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); moveModeThumb();
+  $('#single').hidden = v!=='single'; $('#bulk').hidden = v!=='bulk';
+  const s2=$('#s2');                                     // one backup block, moved between the two sidebars
+  if(v==='bulk') $('#b1').after(s2); else $('#s1').after(s2);
+  renderLibrary(); if(v==='single') moveThumb();
+}
+
+/* ================================================================== bulk */
+let rowSeq=0;
+function mkRow(o){ return Object.assign({id:++rowSeq, results:[], choice:0, conf:'', status:'wait', checked:false, err:''}, o); }
+
+async function chooseRoot(){ loadRoot(await pywebview.api.pick_root()); }
+function loadRoot(r){
+  if(!r) return;
+  if(r.error){ toast('Could not read that folder: '+r.error, false); return; }
+  state.root=r; state.rows=[]; state.filter='all';
+  const skip=$('#optSkip').checked, subs=$('#optSubs').checked;
+  for(const f of r.folders){
+    const parent=mkRow({path:f.path, name:f.name, query:f.query, year:f.year, season:f.season, kind: f.subs.some(x=>x.role!=='inherit') || f.subs.some(x=>/^S\d/i.test(x.name)) ? 'series' : null, role:'title', has_cover:f.has_cover});
+    if(skip && f.has_cover) parent.status='skip';
+    state.rows.push(parent);
+    if(subs) for(const s of f.subs){
+      const child=mkRow({path:s.path, name:s.name, query:f.query, year:null, season:s.season, kind:s.role==='ova'?'ova':null,
+                         role:s.role, parent:parent.id, has_cover:s.has_cover});
+      if(s.role==='inherit') child.status = parent.status==='skip' && skip ? 'skip' : 'inherit';
+      if(skip && s.has_cover) child.status='skip';
+      state.rows.push(child);
+    }
+  }
+  $('#rootBox').innerHTML=`<div class="fname">${esc(r.name)}</div><div class="fpath">${esc(r.path)}</div>
+    <span class="chip"><b></b>${r.folders.length} title folders${subs?` · ${state.rows.length-r.folders.length} season/OVA folders`:''}</span>`;
+  $('#rootOpen').hidden=false; $('#b1').classList.add('done');
+  $('#bEmpty').hidden = r.folders.length>0; $('#bWrap').hidden = !r.folders.length;
+  if(!r.folders.length){ $('#bEmpty').innerHTML='<div><h2>No title folders here</h2><p>Choose the folder that <b>contains</b> your anime, series or film folders.</p></div>'; }
+  $('#bTitle').textContent=r.name;
+  renderLibrary(); renderRows();
+  bulkFind();
+}
+
+async function bulkFind(){
+  state.stop=false; state.busy=true; $('#bStop').hidden=false; $('#bApply').disabled=true; $('#bProgWrap').hidden=false;
+  const todo=state.rows.filter(r=>r.status==='wait'); let n=0;
+  for(const r of todo){
+    if(state.stop) break;
+    r.status='searching'; renderRow(r);
+    setBulkProgress(n, todo.length, `Finding covers · ${n+1} of ${todo.length} · ${r.name}`);
+    try{
+      const mode = r.kind==='ova' ? 'anime' : 'all';
+      const res=await pywebview.api.search(r.query, r.year, mode, r.season, r.kind);
+      r.results=res.results.slice(0,6); r.choice=0;
+      if(!r.results.length){ r.status='error'; r.err='Not found on AniList or IMDb. Press Search… to try another name.'; r.checked=false; }
+      else { r.status='ready'; r.conf=res.confidence; r.checked = res.confidence==='sure'; }
+    }catch(e){ r.status='error'; r.err=String(e); }
+    n++; renderRow(r); state.rows.filter(c=>c.parent===r.id && c.status==='inherit').forEach(renderRow); renderCounts();
+    await new Promise(z=>setTimeout(z, 350));       // be gentle with AniList / IMDb
+  }
+  state.busy=false; $('#bStop').hidden=true; setBulkProgress(1,1,'');
+  const look=state.rows.filter(needsLook).length;
+  $('#bStatus').textContent = state.stop ? 'Stopped.' :
+    look ? `${look} need a look. Pick a cover on the right or press Search…, then tick them.` : 'All covers found. Check the list, then apply.';
+  $('#bProgWrap').hidden=true;
+  if(window.__dump==='apply' && !state.stop){ await bulkApply(); }
+  if(window.__dump) pywebview.api.dump_rows(JSON.stringify(state.rows.map(r=>({name:r.name, role:r.role, status:r.status, conf:r.conf,
+     checked:r.checked, alts:r.results.slice(0,5).map(a=>a.title), pick: chosen(r) ? `${chosen(r).title} (${chosen(r).year||''}, ${chosen(r).source})` : '', apply: applicable(r)}))));
+  updateBulkApply();
+}
+
+function setBulkProgress(i, total, text){ $('#bProg').style.width = (total? Math.round(i/total*100):0)+'%'; if(text) $('#bStatus').textContent=text; }
+
+function parentOf(r){ return r.parent ? state.rows.find(x=>x.id===r.parent) : null; }
+function chosen(r){
+  if(r.status==='inherit'){ const p=parentOf(r); return p && p.results[p.choice]; }
+  return r.results[r.choice];
+}
+function applicable(r){
+  if(r.status==='inherit'){ const p=parentOf(r); return !!(p && p.checked && p.status==='ready' && chosen(r)); }
+  return r.checked && r.status==='ready' && !!chosen(r);
+}
+function updateBulkApply(){
+  const n=state.rows.filter(applicable).length;
+  $('#bApply').textContent = n ? `Apply ${n} cover${n>1?'s':''}` : 'Apply covers';
+  $('#bApply').disabled = state.busy || !n;
+}
+const needsLook = r => (r.status==='ready' && r.conf!=='sure' && r.conf!=='pick') || r.status==='error';
+function renderCounts(){
+  const c=k=>state.rows.filter(k).length;
+  $('#cSure').innerHTML=`<b>${c(r=>r.status==='ready'&&r.conf==='sure')}</b> sure`;
+  $('#cCheck').innerHTML=`<b>${c(needsLook)}</b> need a look`;
+  $('#cSkip').innerHTML=`<b>${c(r=>r.status==='skip')}</b> skipped`;
+  $('#cDone').innerHTML=`<b>${c(r=>r.status==='done')}</b> done`;
+  updateBulkApply();
+}
+function visible(r){
+  if(state.filter==='all') return true;
+  return state.filter==='check' ? needsLook(r) : (r.status==='ready'&&(r.conf==='sure'||r.conf==='pick'));
+}
+function renderRows(){
+  $('#rows').innerHTML = state.rows.filter(visible).map(r=>`<div class="brow${r.parent?' child':''}" id="row${r.id}"></div>`).join('');
+  state.rows.filter(visible).forEach(renderRow); renderCounts();
+}
+function roleText(r){
+  if(!r.parent) return '';
+  if(r.role==='season') return `Season ${r.season}`;
+  if(r.role==='ova') return r.season ? `Season ${r.season} OVA / special` : 'OVA / special';
+  return 'Same cover as the title';
+}
+function renderRow(r){
+  const el=document.getElementById('row'+r.id); if(!el) return;
+  const x=chosen(r);
+  el.classList.toggle('slim', r.status==='skip');
+  el.classList.toggle('off', r.status==='skip' || (!applicable(r) && r.status!=='done' && r.status!=='searching' && r.status!=='wait'));
+  let pill='', line='';
+  switch(r.status){
+    case 'wait': pill='<span class="pill wait">Waiting</span>'; line='Waiting to search…'; break;
+    case 'searching': pill='<span class="pill wait">Searching…</span>'; line=`Searching for <em>${esc(r.query)}</em>${r.season?` · season ${r.season}`:''}…`; break;
+    case 'skip': pill='<span class="pill skip">Has a cover · skipped</span>'; line=' '; break;
+    case 'error': pill='<span class="pill err">No match</span>'; line=esc(r.err||'Nothing found'); break;
+    case 'done': pill='<span class="pill done">Done ✓</span>'; break;
+    case 'inherit': pill='<span class="pill inh">Title’s cover</span>'; break;
+    default: pill = r.conf==='sure' ? '<span class="pill sure">Sure</span>' : r.conf==='pick' ? '<span class="pill pick">Your pick</span>' :
+      r.conf==='suggest' ? '<span class="pill ours">Our cover?</span>' : '<span class="pill check">Check</span>';
+  }
+  if(x && !line) line = x.builtin && r.conf==='suggest' ? `Not a show or film? Suggested: <em>${esc(x.title)}</em> · one of our nature covers. Tick to use it.`
+    : x.builtin ? `<em>${esc(x.title)}</em> · built-in nature cover` : `<em>${esc(x.title)}</em> · ${esc([x.year,x.type,x.source].filter(Boolean).join(' · '))}`;
+  if(!line && r.status==='inherit') line='Uses the title’s cover';
+  const label = r.parent ? `${esc(r.name)} <span style="color:var(--muted);font-weight:400">· ${roleText(r)}</span>` : esc(r.name);
+  const alts = (r.status==='ready' && r.results.length>1) ? r.results.slice(0,5).map((a,i)=>
+      `<img src="${esc(a.thumb)}" class="${i===r.choice?'on':''}" data-i="${i}" title="${esc(a.builtin ? a.title+' · built-in cover' : a.title+' · '+(a.year||'')+' · '+a.source)}" alt="">`).join('') : '';
+  const canTick = r.status==='ready';
+  el.innerHTML=`
+    <label class="ck">${canTick?`<input type="checkbox" ${r.checked?'checked':''}>`:''}</label>
+    <div class="bp${r.status==='searching'||r.status==='wait'?' wait':''}">${x?`<img src="${esc(x.thumb)}" alt="">`:''}</div>
+    <div><div class="bn" title="${esc(r.path)}">${label}</div><div class="bt">${line}</div></div>
+    <div class="alts">${alts}</div>
+    <div class="bs">${pill}${r.status==='skip' ? `<button class="linkbtn" data-r>Replace</button>` :
+      r.status==='inherit'||r.status==='searching'||r.status==='wait'?'':`<button class="linkbtn" data-s>Search…</button>`}</div>`;
+  const cb=el.querySelector('input'); if(cb) cb.onchange=()=>{ r.checked=cb.checked; state.rows.filter(c=>c.parent===r.id&&c.status==='inherit').forEach(renderRow); renderRow(r); updateBulkApply(); };
+  el.querySelectorAll('.alts img').forEach(im=>im.onclick=()=>{ r.choice=+im.dataset.i; r.conf='pick'; r.checked=true; renderRow(r);
+    state.rows.filter(c=>c.parent===r.id&&c.status==='inherit').forEach(renderRow); renderCounts(); });
+  const sb=el.querySelector('[data-s]'); if(sb) sb.onclick=()=>openInSingle(r);
+  const rb=el.querySelector('[data-r]'); if(rb) rb.onclick=()=>replaceRow(r);
+}
+document.querySelectorAll('#bFilter button').forEach(b=>b.onclick=()=>{
+  state.filter=b.dataset.f; document.querySelectorAll('#bFilter button').forEach(x=>x.classList.toggle('on',x===b)); renderRows(); });
+
+function replaceRow(r){            // a skipped folder: find a cover for it after all
+  const kids=state.rows.filter(c=>c.parent===r.id && c.status==='skip' && c.role==='inherit');
+  r.status = r.role==='inherit' && r.parent ? 'inherit' : 'wait';
+  kids.forEach(c=>{ c.status='inherit'; renderRow(c); });
+  renderRow(r); renderCounts();
+  if(r.status==='wait' && !state.busy) bulkFind();
+}
+
+async function openInSingle(r){
+  const info=await pywebview.api.folder_info(r.path);
+  setView('single'); showFolder(info);
+}
+
+async function bulkApply(){
+  const todo=state.rows.filter(applicable); if(!todo.length) return;
+  state.stop=false; state.busy=true; $('#bStop').hidden=false; updateBulkApply(); $('#bProgWrap').hidden=false;
+  const lib=effectiveLib(); let ok=0, bad=0;
+  for(let i=0;i<todo.length;i++){
+    if(state.stop) break;
+    const r=todo[i], x=chosen(r);
+    setBulkProgress(i, todo.length, `Applying ${i+1} of ${todo.length} · ${r.name}`);
+    const res=await pywebview.api.apply(r.path, x.source+'-'+x.id, lib, false);
+    if(res.ok){ r.status='done'; r.checked=false; ok++; } else { r.status='error'; r.err=res.error; bad++; }
+    renderRow(r);
+  }
+  state.busy=false; $('#bStop').hidden=true; setBulkProgress(1,1,''); $('#bProgWrap').hidden=true;
+  const left=state.rows.filter(needsLook).length;
+  $('#bStatus').textContent = `${ok} cover${ok===1?'':'s'} applied`+(bad?` · ${bad} failed`:'')+(state.stop?' · stopped':'')+
+    (left?` · ${left} still need you: they are listed now.`:'');
+  if(left && !state.stop){ state.filter='check'; document.querySelectorAll('#bFilter button').forEach(x=>x.classList.toggle('on',x.dataset.f==='check')); renderRows(); }
+  renderCounts();
+  toast(`${ok} folder${ok===1?'':'s'} now show their covers.`+(bad?` ${bad} failed.`:''), !bad, state.root.path, lib);
+}
+$('#optSkip').onchange=$('#optSubs').onchange=()=>{ if(state.root && !state.busy) toast('Choose the library folder again to use the new option.'); };
 </script>
 </body>
 </html>

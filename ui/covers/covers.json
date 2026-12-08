@@ -1,0 +1,422 @@
+[
+ {
+  "id": "family",
+  "label": "Family",
+  "keywords": [
+   "family",
+   "grandma",
+   "grandmother",
+   "grandpa",
+   "grandfather",
+   "granny",
+   "nana",
+   "mum",
+   "mom",
+   "mother",
+   "dad",
+   "father",
+   "parents",
+   "home",
+   "cousins",
+   "reunion",
+   "relatives",
+   "siblings"
+  ],
+  "photo": "Big Sunflower waiting for a Visitor.jpg",
+  "author": "HLI-Photography",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Big_Sunflower_waiting_for_a_Visitor.jpg"
+ },
+ {
+  "id": "birthday",
+  "label": "Birthdays & parties",
+  "keywords": [
+   "birthday",
+   "birthdays",
+   "bday",
+   "party",
+   "parties",
+   "anniversary",
+   "celebration",
+   "celebrations",
+   "18th",
+   "21st",
+   "30th",
+   "40th",
+   "50th",
+   "60th",
+   "70th",
+   "80th"
+  ],
+  "photo": "Tulip Field Tulips Red Holland Nature Flowers.jpg",
+  "author": "Filio",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tulip_Field_Tulips_Red_Holland_Nature_Flowers.jpg"
+ },
+ {
+  "id": "friends",
+  "label": "Friends",
+  "keywords": [
+   "friends",
+   "friend",
+   "hangout",
+   "hangouts",
+   "squad",
+   "crew",
+   "besties",
+   "outing"
+  ],
+  "photo": "Juan Griego Sunset.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Juan_Griego_Sunset.jpg"
+ },
+ {
+  "id": "kids",
+  "label": "Kids & playground",
+  "keywords": [
+   "kids",
+   "kid",
+   "children",
+   "child",
+   "baby",
+   "babies",
+   "toddler",
+   "playground",
+   "nursery",
+   "daycare",
+   "son",
+   "daughter"
+  ],
+  "photo": "Elk Meadow off Squaw Pass Rd.JPG",
+  "author": "Ace2209 (talk)",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Elk_Meadow_off_Squaw_Pass_Rd.JPG"
+ },
+ {
+  "id": "photos",
+  "label": "Photos",
+  "keywords": [
+   "photos",
+   "photo",
+   "pictures",
+   "picture",
+   "pics",
+   "pic",
+   "camera",
+   "gallery",
+   "dcim",
+   "images",
+   "image",
+   "selfies",
+   "snapshots"
+  ],
+  "photo": "Moraine Lake 17092005.jpg",
+  "author": "Gorgo",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg"
+ },
+ {
+  "id": "videos",
+  "label": "Videos",
+  "keywords": [
+   "videos",
+   "video",
+   "clips",
+   "clip",
+   "recordings",
+   "recording",
+   "footage",
+   "vlog",
+   "vlogs",
+   "movies-home",
+   "camcorder"
+  ],
+  "photo": "Waterfall on edge of afrotemperate forest westerncape southafrica.JPG",
+  "author": "Abu Shawka",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Waterfall_on_edge_of_afrotemperate_forest_westerncape_southafrica.JPG"
+ },
+ {
+  "id": "travel",
+  "label": "Travel",
+  "keywords": [
+   "travel",
+   "travels",
+   "trip",
+   "trips",
+   "vacation",
+   "journey",
+   "tour",
+   "tours",
+   "abroad",
+   "road-trip",
+   "roadtrip",
+   "safari"
+  ],
+  "photo": "Grand Canyon South Rim at Sunset.jpg",
+  "author": "Mgimelfarb",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_South_Rim_at_Sunset.jpg"
+ },
+ {
+  "id": "wedding",
+  "label": "Weddings",
+  "keywords": [
+   "wedding",
+   "weddings",
+   "marriage",
+   "married",
+   "engagement",
+   "bride",
+   "groom",
+   "honeymoon"
+  ],
+  "photo": "Cherry blossom in Yoyogi 2.jpg",
+  "author": "Syced",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cherry_blossom_in_Yoyogi_2.jpg"
+ },
+ {
+  "id": "memories",
+  "label": "Memories",
+  "keywords": [
+   "memories",
+   "memory",
+   "throwback",
+   "old-days",
+   "nostalgia",
+   "keepsakes",
+   "moments"
+  ],
+  "photo": "Colorful autumn forest.jpg",
+  "author": "AdvaitaMakaranda",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Colorful_autumn_forest.jpg"
+ },
+ {
+  "id": "music",
+  "label": "Music",
+  "keywords": [
+   "music",
+   "songs",
+   "song",
+   "audio",
+   "mp3",
+   "playlist",
+   "playlists",
+   "albums",
+   "album",
+   "beats",
+   "tracks"
+  ],
+  "photo": "Lofoten, Norway (Unsplash).jpg",
+  "author": "Johannes Groll followhansi",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lofoten,_Norway_(Unsplash).jpg"
+ },
+ {
+  "id": "documents",
+  "label": "Documents",
+  "keywords": [
+   "documents",
+   "document",
+   "docs",
+   "papers",
+   "pdf",
+   "pdfs",
+   "scans",
+   "scanned",
+   "letters",
+   "receipts",
+   "invoices",
+   "forms"
+  ],
+  "photo": "Misty Morning Sunrise Lake Andes National Wildlife Refuge South Dakota (54118849131).jpg",
+  "author": "USFWS Mountain Prairie",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Misty_Morning_Sunrise_Lake_Andes_National_Wildlife_Refuge_South_Dakota_(54118849131).jpg"
+ },
+ {
+  "id": "work",
+  "label": "Work & projects",
+  "keywords": [
+   "work",
+   "projects",
+   "project",
+   "office",
+   "business",
+   "clients",
+   "client",
+   "job",
+   "jobs",
+   "career",
+   "company"
+  ],
+  "photo": "View to the mountain peak Kobilica with ice cliffs, Shar Mountain, North Macedonia.jpg",
+  "author": "Делфина",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:View_to_the_mountain_peak_Kobilica_with_ice_cliffs,_Shar_Mountain,_North_Macedonia.jpg"
+ },
+ {
+  "id": "school",
+  "label": "School & study",
+  "keywords": [
+   "school",
+   "university",
+   "uni",
+   "college",
+   "class",
+   "classes",
+   "course",
+   "courses",
+   "lessons",
+   "homework",
+   "notes",
+   "study",
+   "studies",
+   "exams"
+  ],
+  "photo": "Shoshone National Forest, Sunlight Creek Trail- hiking out of the trees (51443156827).jpg",
+  "author": "YellowstoneNPS",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Shoshone_National_Forest,_Sunlight_Creek_Trail-_hiking_out_of_the_trees_(51443156827).jpg"
+ },
+ {
+  "id": "games",
+  "label": "Games",
+  "keywords": [
+   "games",
+   "game",
+   "gaming",
+   "steam",
+   "saves",
+   "mods",
+   "emulator",
+   "roms"
+  ],
+  "photo": "Milky Way and starry night sky (26972689115).jpg",
+  "author": "NPS/Jacob W. Frank",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Milky_Way_and_starry_night_sky_(26972689115).jpg"
+ },
+ {
+  "id": "downloads",
+  "label": "Downloads",
+  "keywords": [
+   "downloads",
+   "download",
+   "installers",
+   "installer",
+   "setup",
+   "setups",
+   "programs",
+   "software",
+   "apps"
+  ],
+  "photo": "Jacques-Cartier River rapids below the Montagne de la Sautauriski.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jacques-Cartier_River_rapids_below_the_Montagne_de_la_Sautauriski.jpg"
+ },
+ {
+  "id": "holidays",
+  "label": "Holidays",
+  "keywords": [
+   "holidays",
+   "holiday",
+   "christmas",
+   "xmas",
+   "easter",
+   "new-year",
+   "newyear",
+   "eid",
+   "thanksgiving",
+   "festive"
+  ],
+  "photo": "Snowy forest in Austria.jpg",
+  "author": "www.Pixel.la Free Stock Photos",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Snowy_forest_in_Austria.jpg"
+ },
+ {
+  "id": "sports",
+  "label": "Sports",
+  "keywords": [
+   "sports",
+   "sport",
+   "football",
+   "soccer",
+   "basketball",
+   "gym",
+   "fitness",
+   "match",
+   "matches",
+   "training",
+   "workout"
+  ],
+  "photo": "Utah Dunes Landscape - West Desert District.jpg",
+  "author": "Bureau of Land Management - Utah/Bob Wick",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Utah_Dunes_Landscape_-_West_Desert_District.jpg"
+ },
+ {
+  "id": "nature",
+  "label": "Nature & pets",
+  "keywords": [
+   "nature",
+   "pets",
+   "pet",
+   "dog",
+   "dogs",
+   "cat",
+   "cats",
+   "garden",
+   "animals",
+   "animal",
+   "plants",
+   "flowers"
+  ],
+  "photo": "Blanket flowers, Cathleen Kuehl Memorial Wildflower Meadow 2026-08-01.jpg",
+  "author": "Peter Cooper Jr.",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Blanket_flowers,_Cathleen_Kuehl_Memorial_Wildflower_Meadow_2026-08-01.jpg"
+ },
+ {
+  "id": "archive",
+  "label": "Archive & backup",
+  "keywords": [
+   "archive",
+   "archives",
+   "backup",
+   "backups",
+   "old-files",
+   "storage",
+   "misc",
+   "stuff"
+  ],
+  "photo": "Giant ocean wave.jpg",
+  "author": "Unknown author",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Giant_ocean_wave.jpg"
+ },
+ {
+  "id": "favourites",
+  "label": "Favourites",
+  "keywords": [
+   "favourites",
+   "favorites",
+   "favourite",
+   "favorite",
+   "best",
+   "starred",
+   "personal",
+   "private",
+   "mine"
+  ],
+  "photo": "Lavender field in bloom.jpg",
+  "author": "Robert Brink",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lavender_field_in_bloom.jpg"
+ }
+]

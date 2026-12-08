@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import webview  # noqa: E402
 import coverfold_core as core  # noqa: E402
 
-APP, VERSION = "Coverfold", "1.0.0"
+APP, VERSION = "Coverfold", "1.1.0"
 FROZEN = getattr(sys, "frozen", False)
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 
@@ -21,9 +21,10 @@ def _settings_file():
 
 
 class Api:
-    def __init__(self, start_folder=None):
+    def __init__(self, start_folder=None, start_root=None):
         self._win = None
         self._start = start_folder
+        self._root = start_root
         self._sf = _settings_file()
         try:
             with open(self._sf, encoding="utf-8") as f:
@@ -35,7 +36,9 @@ class Api:
     # -- settings / start
     def init(self):
         return {"version": VERSION, "settings": self._s,
-                "start": self._folder_info(self._start) if self._start and os.path.isdir(self._start) else None}
+                "start": self._folder_info(self._start) if self._start and os.path.isdir(self._start) else None,
+                "root": self._root if self._root and os.path.isdir(self._root) else None,
+                "dump": ("apply" if os.environ.get("COVERFOLD_AUTOAPPLY") else True) if os.environ.get("COVERFOLD_DUMP") else False}
 
     def _save(self):
         with open(self._sf, "w", encoding="utf-8") as f:
@@ -45,7 +48,7 @@ class Api:
         path = os.path.normpath(path)
         name, year = core.clean_name(os.path.basename(path))
         lib, why = core.suggest_library(path)
-        has_cover = os.path.exists(os.path.join(path, "folder.ico"))
+        has_cover = core.has_cover(path)
         return {"path": path, "name": os.path.basename(path), "query": name, "year": year,
                 "season": core.detect_season(os.path.basename(path)),
                 "suggested": lib, "why": why, "has_cover": has_cover}
@@ -70,12 +73,14 @@ class Api:
         return True
 
     # -- search / apply
-    def search(self, query, year=None, mode="all", season=None):
-        results, errors = core.search(query, year or None, mode, season=season)
-        self._results = {f"{r['source']}-{r['id']}": r for r in results}
-        return {"results": results, "errors": errors}
+    def search(self, query, year=None, mode="all", season=None, kind=None):
+        results, errors = core.search(query, year or None, mode, season=season, kind=kind)
+        for r in results:                       # keep every result seen, so bulk rows can apply later
+            self._results[f"{r['source']}-{r['id']}"] = r
+        return {"results": results, "errors": errors,
+                "confidence": core.confidence(results, year or None, season, kind)}
 
-    def apply(self, folder, key, library):
+    def apply(self, folder, key, library, subfolders=False):
         r = self._results.get(key)
         if not r:
             return {"ok": False, "error": "Search again, then choose a cover."}
@@ -84,9 +89,41 @@ class Api:
                 os.makedirs(library, exist_ok=True)
             poster = core.fetch_image(r["full"])
             info = core.apply_cover(folder, r, poster, library or None)
-            return {"ok": True, "backups": len(info["backups"]), "title": r["title"], "px": f"{poster.width}×{poster.height}"}
+            subs = 0
+            if subfolders:
+                for sub in core.season_subfolders(folder):
+                    core.apply_cover(sub, r, poster, None)   # one master copy is enough
+                    subs += 1
+            return {"ok": True, "backups": len(info["backups"]), "title": r["title"],
+                    "px": f"{poster.width}×{poster.height}", "subfolders": subs}
         except Exception as e:
             return {"ok": False, "error": str(e)}
+
+    # -- bulk
+    def dump_rows(self, text):
+        """Test aid: with COVERFOLD_DUMP=<file> set, the bulk results are written there."""
+        target = os.environ.get("COVERFOLD_DUMP")
+        if target:
+            with open(target, "w", encoding="utf-8") as f:
+                f.write(text)
+
+    def folder_info(self, path):
+        return self._folder_info(path)
+
+    def pick_root(self):
+        r = self._win.create_file_dialog(webview.FOLDER_DIALOG, directory=self._s.get("last_root", ""))
+        return self.scan_root(r[0]) if r else None
+
+    def scan_root(self, root):
+        root = os.path.normpath(root)
+        self._s["last_root"] = root
+        self._save()
+        try:
+            folders = core.list_library(root)
+        except OSError as e:
+            return {"error": str(e)}
+        lib, why = core.suggest_library(root)
+        return {"path": root, "name": os.path.basename(root) or root, "folders": folders, "suggested": lib, "why": why}
 
     def remove(self, folder):
         try:
@@ -129,8 +166,11 @@ def _style_window(win):
 
 
 def main():
-    start = sys.argv[1] if len(sys.argv) > 1 else None
-    api = Api(start)
+    args = sys.argv[1:]
+    root = None
+    if args and args[0] in ("--library", "-l") and len(args) > 1:   # Coverfold.exe --library "D:\Anime"
+        root, args = args[1], []
+    api = Api(args[0] if args else None, root)
     try:  # the window is sized in physical pixels: scale for 125% / 150% displays
         k = ctypes.windll.user32.GetDpiForSystem() / 96
         sw, sh = ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)

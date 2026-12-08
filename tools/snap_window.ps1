@@ -10,8 +10,13 @@ public class Snap {
   public struct RECT { public int L,T,R,B; } }
 '@
 [Snap]::SetProcessDPIAware() | Out-Null
-$h = (Get-Process -Id $ProcessId).MainWindowHandle
-$r = New-Object Snap+RECT; [Snap]::GetWindowRect($h, [ref]$r) | Out-Null
+$r = New-Object Snap+RECT
+for ($i = 0; $i -lt 20; $i++) {   # wait for the real app window, not a tiny helper window
+  $h = (Get-Process -Id $ProcessId).MainWindowHandle
+  [Snap]::GetWindowRect($h, [ref]$r) | Out-Null
+  if (($r.R - $r.L) -gt 600) { break }
+  Start-Sleep -Milliseconds 500
+}
 $bmp = New-Object Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
 $g = [Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
 [Snap]::PrintWindow($h, $dc, 2) | Out-Null
