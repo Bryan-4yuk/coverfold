@@ -86,10 +86,13 @@ input{font:inherit;color:inherit}
 .pick{display:flex;gap:14px;align-items:center}
 .pick .ico{width:86px;height:86px;flex:none;display:grid;place-items:center}
 .pick .ico img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:4px 6px 14px rgba(0,0,0,.5)}
-.pick .ico.empty{border:1.5px dashed var(--edge-hi);border-radius:12px;color:var(--faint);font-size:11px;text-align:center;padding:8px}
+.pick .ico.blank{border:1.5px dashed var(--edge-hi);border-radius:12px;color:var(--faint);font-size:11px;text-align:center;padding:8px}
 .pick .t{font:600 15px/1.3 var(--display)}
 .pick .m{font-size:12px;color:var(--muted);margin-top:3px}
 .spacer{flex:1}
+.note{font-size:12px;color:var(--muted);margin:-2px 0 10px;line-height:1.5}
+.note b{color:var(--bone);font-weight:600}
+.note code{font:11.5px Consolas,monospace;color:var(--bone);background:rgba(237,233,226,.07);padding:1px 5px;border-radius:5px}
 .status{font-size:12.5px;color:var(--muted);min-height:18px}
 .status.err{color:var(--red-hi)}
 
@@ -181,18 +184,22 @@ input{font:inherit;color:inherit}
       </section>
 
       <section class="step" id="s2">
-        <h3><i>2</i> Keep master copies in</h3>
-        <div class="fname" id="libName" style="font-size:14.5px">Not set (optional)</div>
-        <div class="fpath" id="libPath">Posters, icons and a log of where each cover came from.</div>
-        <div id="libSuggest"></div>
+        <h3><i>2</i> Backup copies</h3>
+        <p class="note">The icon is always saved <b>inside the folder</b> (hidden <code>folder.ico</code> + <code>desktop.ini</code>),
+          so it travels with it. This keeps a spare copy of the original poster, the icon and a log of where it came from.</p>
+        <div class="fname" id="libName" style="font-size:14.5px"></div>
+        <div class="fpath" id="libPath"></div>
+        <div id="libWhy"></div>
         <div class="row"><button class="btn" onclick="chooseLibrary()">Choose…</button>
-          <button class="btn ghost" id="libClear" onclick="setLibrary('')" hidden>Don’t keep copies</button></div>
+          <button class="btn ghost" id="libOpen" onclick="reveal(effectiveLib())" hidden>Open</button>
+          <button class="btn ghost" id="libAuto" onclick="setLibrary('')" hidden>Use suggested</button>
+          <button class="btn ghost" id="libOff" onclick="setLibrary(state.library==='off'?'':'off')">Turn off</button></div>
       </section>
 
       <section class="step" id="s3">
         <h3><i>3</i> Cover</h3>
         <div class="pick">
-          <div class="ico empty" id="pickIco">Pick a cover on the right</div>
+          <div class="ico blank" id="pickIco">Pick a cover on the right</div>
           <div><div class="t" id="pickT">—</div><div class="m" id="pickM"></div></div>
         </div>
       </section>
@@ -233,7 +240,7 @@ input{font:inherit;color:inherit}
 </div>
 
 <div class="toast glass" id="toast"><span class="dot"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>
-  <div id="toastText"></div><button class="btn" id="toastBtn" hidden>Open folder</button></div>
+  <div id="toastText"></div><button class="btn" id="toastBtn" hidden>Open folder</button><button class="btn" id="toastLib" hidden>Open backup</button></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -241,10 +248,11 @@ const state = {folder:null, library:'', mode:'all', results:[], sel:null, year:n
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function setStatus(t, err){ const s=$('#status'); s.textContent=t||''; s.className='status'+(err?' err':''); }
-function toast(t, ok=true, folder){
+function toast(t, ok=true, folder, lib){
   const el=$('#toast'); $('#toastText').textContent=t; el.className='toast glass on'+(ok?'':' err');
   const b=$('#toastBtn'); b.hidden=!folder; b.onclick=()=>reveal(folder);
-  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'), 5200);
+  const b2=$('#toastLib'); b2.hidden=!lib; b2.onclick=()=>reveal(lib);
+  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'), 8000);
 }
 function reveal(p){ if(p) pywebview.api.reveal(p); }
 
@@ -271,20 +279,33 @@ function showFolder(f){
 }
 async function chooseFolder(){ const f=await pywebview.api.pick_folder(); if(f) showFolder(f); }
 async function chooseLibrary(){
-  const p=await pywebview.api.pick_library(state.library || (state.folder&&state.folder.suggested) || ''); if(p) setLibrary(p);
+  const p=await pywebview.api.pick_library(effectiveLib()); if(p) setLibrary(p);
 }
 async function setLibrary(p){ state.library=p; await pywebview.api.set_library(p); renderLibrary(); }
+/* library setting: '' = automatic (the suggested place), 'off' = no backups, a path = the user's own choice */
+function effectiveLib(){
+  if(state.library==='off') return '';
+  return state.library || (state.folder && state.folder.suggested) || '';
+}
 function renderLibrary(){
-  const lib=state.library, f=state.folder;
-  $('#libName').textContent = lib ? lib.split('\\').filter(Boolean).pop() : 'Not set (optional)';
-  $('#libPath').textContent = lib || 'Posters, icons and a log of where each cover came from.';
-  $('#libClear').hidden=!lib; $('#s2').classList.toggle('done',!!lib);
-  const sug=$('#libSuggest');
-  if(f && f.suggested && f.suggested!==lib){
-    sug.innerHTML=`<span class="chip" style="cursor:pointer" title="${esc(f.suggested)}"><b></b>Suggested: ${esc(f.suggested)} — use it</span>`
-      +`<div class="fpath" style="margin-top:6px">${esc(f.why)}</div>`;
-    sug.firstChild.onclick=()=>setLibrary(f.suggested);
-  } else sug.innerHTML='';
+  const mode = state.library==='off' ? 'off' : state.library ? 'custom' : 'auto', f=state.folder, lib=effectiveLib();
+  const why=$('#libWhy');
+  if(mode==='off'){
+    $('#libName').textContent='Off'; $('#libPath').textContent='No backup copies are kept. The folder still gets its icon.';
+    why.innerHTML='';
+  } else if(!lib){
+    $('#libName').textContent='Automatic'; $('#libPath').textContent='Choose a folder and Coverfold picks a good place.';
+    why.innerHTML='';
+  } else {
+    $('#libName').textContent=lib.split('\\').filter(Boolean).pop(); $('#libPath').textContent=lib;
+    why.innerHTML = mode==='auto'
+      ? `<span class="chip"><b></b>Suggested · ${esc(f.why)}</span>`
+      : `<span class="chip"><b></b>Your choice · used for every folder</span>`;
+  }
+  $('#libOff').textContent = mode==='off' ? 'Turn on' : 'Turn off';
+  $('#libAuto').hidden = mode!=='custom';
+  $('#libOpen').hidden = !lib;
+  $('#s2').classList.toggle('done', !!lib);
 }
 
 /* search */
@@ -329,7 +350,7 @@ function select(i){
 }
 function setPick(x){
   const ico=$('#pickIco');
-  if(!x){ ico.className='ico empty'; ico.innerHTML='Pick a cover on the right'; $('#pickT').textContent='—'; $('#pickM').textContent=''; $('#s3').classList.remove('done'); return; }
+  if(!x){ ico.className='ico blank'; ico.innerHTML='Pick a cover on the right'; $('#pickT').textContent='—'; $('#pickM').textContent=''; $('#s3').classList.remove('done'); return; }
   ico.className='ico'; ico.innerHTML=`<img src="${esc(x.thumb)}" alt="">`;
   $('#pickT').textContent=x.title; $('#pickM').textContent=[x.year,x.type,x.source].filter(Boolean).join(' · ');
   $('#s3').classList.add('done');
@@ -341,12 +362,14 @@ async function apply(){
   if(!(state.folder && state.sel!==null) || state.busy) return;
   const x=state.results[state.sel]; state.busy=true; updateApply();
   $('#applyBtn').textContent='Building icon…'; setStatus('Downloading the full-size cover…');
-  const r=await pywebview.api.apply(state.folder.path, x.source+'-'+x.id, state.library);
+  const lib=effectiveLib();
+  const r=await pywebview.api.apply(state.folder.path, x.source+'-'+x.id, lib);
   state.busy=false; $('#applyBtn').textContent='Apply cover to folder'; updateApply();
   if(r.ok){
-    setStatus(`Done · ${r.px} cover`+(r.backups?' · previous icon backed up':'')+(state.library?' · copy kept in library':''));
+    setStatus(`Icon saved inside the folder (hidden folder.ico)`+(lib?` · backup in ${lib}`:' · backups off')
+      +(r.backups?' · previous icon kept':''));
     state.folder.has_cover=true; $('#removeBtn').hidden=false;
-    toast(`“${state.folder.name}” now shows ${r.title}.`, true, state.folder.path);
+    toast(`“${state.folder.name}” now shows ${r.title}.`, true, state.folder.path, lib);
   } else { setStatus(r.error, true); toast('Could not apply: '+r.error, false); }
 }
 async function removeCover(){
